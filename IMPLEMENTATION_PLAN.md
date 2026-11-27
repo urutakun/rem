@@ -16,7 +16,7 @@ REM is a Manifest V3 Chromium extension. Durable data lives in `chrome.storage.l
 
 ### M1 — Scaffold
 
-Vite builds three artifacts: an IIFE content script (`content.js`), an ES module service worker (`background.js`), and `standalone.html`. The manifest requests `storage`, `activeTab`, and `scripting`, with no default popup. The toolbar click and `toggle-rem` command call `toggleActiveTab`. Non-HTTP tabs open or focus one standalone page.
+Vite builds three artifacts: an IIFE content script (`content.js`), an ES module service worker (`background.js`), and `standalone.html`. The manifest requests `storage`, `activeTab`, and `scripting`, with no default popup. The toolbar click and `toggle-rem` command call `toggleActiveTab`. Empty new-tab URLs are ignored; other non-HTTP tabs open or focus one standalone page.
 
 ### M2 — Overlay
 

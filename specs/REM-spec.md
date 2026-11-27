@@ -110,7 +110,8 @@ Use the supplied screenshot as a **color reference**, not as a requirement to re
 - Restore focus to the previously focused webpage element when possible.
 - Only one REM overlay per top-level document; do not inject into frames.
 - No modal backdrop or forced scroll lock; the webpage remains usable.
-- On restricted pages (e.g., chrome:// URLs and extension stores), open a standalone extension page as fallback. Do not repeatedly open duplicate fallback tabs.
+- On empty built-in new-tab pages (`about:blank`, `chrome://newtab`, and equivalent), the toggle command does nothing.
+- On other restricted pages (e.g., remaining `chrome://` URLs and extension stores), open a standalone extension page as fallback. Do not repeatedly open duplicate fallback tabs.
 
 ### FR-02 — Tasks
 - Create non-empty tasks using Enter or the add button; trim whitespace.

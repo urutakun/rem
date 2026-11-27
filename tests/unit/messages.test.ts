@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isTrustedSender, parseClientMessage } from '../../src/services/messages';
 import { intentFromKey, formatShortcutHint, type KeyEventLike } from '../../src/hooks/useKeyboard';
-import { safeHttpUrl, isHttpPage } from '../../src/services/urls';
+import { isEmptyBrowserTab, isHttpPage, safeHttpUrl } from '../../src/services/urls';
 
 const baseKey = (overrides: Partial<KeyEventLike> = {}): KeyEventLike => ({
   key: '',
@@ -64,5 +64,9 @@ describe('messages and shortcuts', () => {
     expect(isHttpPage('https://example.com')).toBe(true);
     expect(isHttpPage('chrome://extensions')).toBe(false);
     expect(isHttpPage(undefined)).toBe(false);
+    expect(isEmptyBrowserTab('about:blank')).toBe(true);
+    expect(isEmptyBrowserTab('chrome://newtab/')).toBe(true);
+    expect(isEmptyBrowserTab('chrome://version')).toBe(false);
+    expect(isEmptyBrowserTab(undefined)).toBe(true);
   });
 });

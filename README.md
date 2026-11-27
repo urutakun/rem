@@ -10,7 +10,7 @@ REM is a keyboard-first notepad and to-do list for Chromium browsers (Chrome, Br
 
 The toolbar icon toggles REM. The suggested shortcut is `Ctrl+Shift+.` (`Command+Shift+.` on macOS). Browsers can leave that command empty when the binding is taken or unsupported. REM's settings screen shows the assigned shortcut, or tells you to set **Toggle REM** at `chrome://extensions/shortcuts`.
 
-On `chrome://` pages, the extension store, and other non-HTTP tabs, REM opens its standalone page instead of injecting into the site. A second toggle focuses that tab instead of opening another one. A page can still remove the injected host; use **Open REM in a tab** in settings for those sites.
+On a normal website, the shortcut toggles the overlay. Empty new tabs (`about:blank`, `chrome://newtab`, and similar) are ignored so the shortcut does not hijack a fresh tab. On other non-HTTP pages (for example `chrome://` settings), REM opens its standalone page instead of injecting. A second toggle focuses that tab instead of opening another one. You can always use **Open REM in a tab** in settings.
 
 ## Commands
 

@@ -19,3 +19,15 @@ export function isHttpPage(value: string | undefined): boolean {
     return false;
   }
 }
+
+/** Blank or built-in “new tab” pages where overlay cannot run; toggle should not steal the tab. */
+export function isEmptyBrowserTab(value: string | undefined): boolean {
+  if (!value) return true;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'about:blank' || normalized.startsWith('about:newtab')) return true;
+  if (/^chrome:\/\/newtab\/?/.test(normalized)) return true;
+  if (/^chrome:\/\/new-tab-page\/?/.test(normalized)) return true;
+  if (/^edge:\/\/newtab\/?/.test(normalized)) return true;
+  if (/^brave:\/\/newtab\/?/.test(normalized)) return true;
+  return false;
+}

@@ -21,7 +21,6 @@ function boot(): void {
     sendResponse({ ok: true });
     return true;
   });
-  api.open();
 }
 
 interface ContentApi {

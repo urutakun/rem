@@ -1,6 +1,6 @@
 import { chromeLocalStore, StorageRepository, type ApplyResult } from '../services/storage';
 import { isTrustedSender, parseClientMessage } from '../services/messages';
-import { isHttpPage } from '../services/urls';
+import { isEmptyBrowserTab, isHttpPage } from '../services/urls';
 
 const repo = new StorageRepository(chromeLocalStore());
 
@@ -15,7 +15,8 @@ chrome.action.onClicked.addListener((tab) => {
 });
 
 chrome.commands.onCommand.addListener((command) => {
-  if (command === 'toggle-rem') void toggleActiveTab();
+  if (command !== 'toggle-rem') return;
+  void chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([tab]) => toggleActiveTab(tab));
 });
 
 async function handle(raw: unknown, sender: chrome.runtime.MessageSender): Promise<ApplyResult> {
@@ -38,33 +39,60 @@ async function handle(raw: unknown, sender: chrome.runtime.MessageSender): Promi
       return repo.getState();
     case 'openShortcuts':
       return openShortcutSettings();
-    case 'toggleActiveTab':
-      await toggleActiveTab();
+    case 'toggleActiveTab': {
+      const tab = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+      await toggleActiveTab(tab);
       return repo.getState();
+    }
     default:
       return { ok: false, error: 'invalid', message: 'Rejected a malformed message.' };
   }
 }
 
+function isStandaloneTab(url: string | undefined): boolean {
+  if (!url) return false;
+  const standalone = chrome.runtime.getURL('standalone.html');
+  return url === standalone || url.startsWith(`${standalone}#`);
+}
+
 async function toggleActiveTab(tab?: chrome.tabs.Tab): Promise<void> {
-  const target = tab ?? (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
-  if (!target?.id || (target.url && !isHttpPage(target.url))) {
+  const target = tab ?? (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+  if (!target?.id) return;
+
+  const url = target.url;
+  if (isStandaloneTab(url)) {
     await openStandalonePage();
     return;
   }
-  try {
-    const response = (await chrome.tabs.sendMessage(target.id, { target: 'content', type: 'rem:toggle' })) as { ok?: boolean } | undefined;
-    if (response?.ok) return;
-  } catch {
-    // The content script is not on this tab yet.
+  if (isEmptyBrowserTab(url)) return;
+
+  if (url && isHttpPage(url)) {
+    await toggleOverlay(target.id);
+    return;
   }
+
+  await openStandalonePage();
+}
+
+async function toggleOverlay(tabId: number): Promise<void> {
+  if (await sendToggle(tabId)) return;
   try {
     await chrome.scripting.executeScript({
-      target: { tabId: target.id, allFrames: false },
+      target: { tabId, allFrames: false },
       files: ['content.js'],
     });
   } catch {
-    await openStandalonePage();
+    return;
+  }
+  await sendToggle(tabId);
+}
+
+async function sendToggle(tabId: number): Promise<boolean> {
+  try {
+    const response = (await chrome.tabs.sendMessage(tabId, { target: 'content', type: 'rem:toggle' })) as { ok?: boolean } | undefined;
+    return response?.ok === true;
+  } catch {
+    return false;
   }
 }
 

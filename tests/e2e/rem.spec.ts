@@ -293,10 +293,21 @@ test.describe('REM', () => {
     await launched.context.close();
   });
 
-  test('opens one standalone page for a restricted tab', async () => {
+  test('ignores toggle on an empty new tab', async () => {
     const blank = await context.newPage();
     await blank.goto('about:blank');
     await blank.bringToFront();
+    await worker.evaluate(async () => {
+      await (globalThis as { __remToggleActiveTab?: () => Promise<void> }).__remToggleActiveTab?.();
+    });
+    await expect.poll(() => context.pages().filter((item) => item.url().includes('standalone.html')).length).toBe(0);
+    await blank.close();
+  });
+
+  test('opens one standalone page for a restricted tab', async () => {
+    const restricted = await context.newPage();
+    await restricted.goto('data:text/html,<p>restricted</p>');
+    await restricted.bringToFront();
     await worker.evaluate(async () => {
       await (globalThis as { __remToggleActiveTab?: () => Promise<void> }).__remToggleActiveTab?.();
     });
@@ -304,7 +315,7 @@ test.describe('REM', () => {
       await (globalThis as { __remToggleActiveTab?: () => Promise<void> }).__remToggleActiveTab?.();
     });
     await expect.poll(() => context.pages().filter((item) => item.url().includes('standalone.html')).length).toBe(1);
-    await blank.close();
+    await restricted.close();
   });
 });
 

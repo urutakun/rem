@@ -36,7 +36,7 @@ describe('product boundaries', () => {
     const worker = readFileSync(join(root, 'src/background/service-worker.ts'), 'utf8');
     expect(worker).toMatch(/chrome\.action\.onClicked\.addListener/);
     expect(worker).toMatch(/chrome\.commands\.onCommand\.addListener/);
-    expect(worker).toContain("command === 'toggle-rem'");
+    expect(worker).toMatch(/toggle-rem/);
     expect(worker.match(/toggleActiveTab/g)?.length).toBeGreaterThan(2);
   });
 });
