@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Fixture page</title>
+    <style>
+      body { font-family: Georgia, serif; color: rgb(20, 40, 60); background: white; }
+      #page-button { color: rgb(10, 20, 30); background: white; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Fixture</h1>
+      <button id="page-button" type="button">Page button</button>
+      <input id="page-input" aria-label="Page field" />
+    </main>
+    <script>
+      document.getElementById('page-button').addEventListener('click', () => {
+        document.body.dataset.clicked = '1';
+      });
+      window.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+          document.body.dataset.ctrlk = '1';
+        }
+      });
+    </script>
+  </body>
+</html>
