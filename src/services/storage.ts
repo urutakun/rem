@@ -8,6 +8,7 @@ import {
   type NotePatch,
   type PageContext,
   type Priority,
+  type TaskStatus,
   type REMState,
   type RemTab,
   type Task,
@@ -17,6 +18,7 @@ import {
 import { safeHttpUrl } from './urls';
 
 export const PRIORITIES = new Set<Priority>(['none', 'low', 'medium', 'high']);
+export const TASK_STATUSES = new Set<TaskStatus>(['none', 'in_dev', 'for_qa', 'backlog', 'for_deployment']);
 const MAX_TITLE = 2000;
 const MAX_LIST_NAME = 120;
 export const DEFAULT_LIST_NAME = 'To Do';
@@ -494,6 +496,7 @@ function createTask(state: REMState, action: Extract<Action, { type: 'createTask
     completed: false,
     completedAt: null,
     priority: 'none',
+    status: 'none',
     order: nextTopOrder(state.tasks.filter((item) => item.listId === action.listId)),
     createdAt: now,
     updatedAt: now,
@@ -519,6 +522,9 @@ function updateTask(state: REMState, action: Extract<Action, { type: 'updateTask
   if (patch.priority !== undefined && !PRIORITIES.has(patch.priority)) {
     return validation(state, 'Priority is invalid.');
   }
+  if (patch.status !== undefined && !TASK_STATUSES.has(patch.status)) {
+    return validation(state, 'Status is invalid.');
+  }
   let page = task.page;
   if (patch.page === null) page = undefined;
   if (patch.page) {
@@ -529,10 +535,12 @@ function updateTask(state: REMState, action: Extract<Action, { type: 'updateTask
   const completed = patch.completed ?? task.completed;
   const completedAt = completed ? (task.completed ? task.completedAt : clock.now()) : null;
   const priority = patch.priority ?? task.priority;
+  const status = patch.status ?? task.status;
   if (
     title === task.title &&
     completed === task.completed &&
     priority === task.priority &&
+    status === task.status &&
     samePage(page, task.page) &&
     completedAt === task.completedAt
   ) {
@@ -544,6 +552,7 @@ function updateTask(state: REMState, action: Extract<Action, { type: 'updateTask
     completed,
     completedAt,
     priority,
+    status,
     updatedAt: clock.now(),
     revision: task.revision + 1,
   };
@@ -775,6 +784,7 @@ function migrateState(raw: Record<string, unknown>, clock: Clock): { ok: true; s
       completed: record.completed === true,
       completedAt: record.completed === true && typeof record.completedAt === 'string' ? record.completedAt : null,
       priority: PRIORITIES.has(record.priority as Priority) ? (record.priority as Priority) : 'none',
+      status: TASK_STATUSES.has(record.status as TaskStatus) ? (record.status as TaskStatus) : 'none',
       order: typeof record.order === 'number' && Number.isFinite(record.order) ? record.order : index,
       createdAt: typeof record.createdAt === 'string' && record.createdAt ? record.createdAt : now,
       updatedAt: typeof record.updatedAt === 'string' && record.updatedAt ? record.updatedAt : now,
@@ -848,6 +858,11 @@ function parseTask(value: unknown, listIds: Set<string> | null): { ok: true; tas
   if (title.length > MAX_TITLE) return { ok: false, error: 'A task title is too long.' };
   if (typeof record.completed !== 'boolean') return { ok: false, error: 'A task has an invalid completed flag.' };
   if (!PRIORITIES.has(record.priority as Priority)) return { ok: false, error: 'A task has an invalid priority.' };
+  let status: TaskStatus = 'none';
+  if (record.status !== undefined) {
+    if (!TASK_STATUSES.has(record.status as TaskStatus)) return { ok: false, error: 'A task has an invalid status.' };
+    status = record.status as TaskStatus;
+  }
   if (typeof record.order !== 'number' || !Number.isFinite(record.order)) return { ok: false, error: 'A task has an invalid order.' };
   if (!isRevision(record.revision)) return { ok: false, error: 'A task has an invalid revision.' };
   if (!isTimestamp(record.createdAt) || !isTimestamp(record.updatedAt)) return { ok: false, error: 'A task is missing timestamps.' };
@@ -863,6 +878,7 @@ function parseTask(value: unknown, listIds: Set<string> | null): { ok: true; tas
     completed: record.completed,
     completedAt: record.completed && typeof record.completedAt === 'string' ? record.completedAt : null,
     priority: record.priority as Priority,
+    status,
     order: record.order,
     revision: record.revision,
     createdAt: record.createdAt,
@@ -935,6 +951,10 @@ function readTaskPatch(value: unknown): TaskPatch | null {
   if ('priority' in record) {
     if (!PRIORITIES.has(record.priority as Priority)) return null;
     patch.priority = record.priority as Priority;
+  }
+  if ('status' in record) {
+    if (!TASK_STATUSES.has(record.status as TaskStatus)) return null;
+    patch.status = record.status as TaskStatus;
   }
   if ('page' in record) {
     if (record.page === null) patch.page = null;

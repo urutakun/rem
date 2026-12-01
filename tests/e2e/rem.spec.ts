@@ -306,7 +306,7 @@ test.describe('REM', () => {
 
   test('opens one standalone page for a restricted tab', async () => {
     const restricted = await context.newPage();
-    await restricted.goto('data:text/html,<p>restricted</p>');
+    await restricted.goto('chrome://version');
     await restricted.bringToFront();
     await worker.evaluate(async () => {
       await (globalThis as { __remToggleActiveTab?: () => Promise<void> }).__remToggleActiveTab?.();

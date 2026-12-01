@@ -1,4 +1,4 @@
-import { Flag, GripVertical, MoreVertical } from 'lucide-react';
+import { CircleDot, Flag, GripVertical, MoreVertical } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { PageContext, Task } from '../types';
@@ -11,6 +11,16 @@ const PRIORITY_MENU_LABEL: Record<Task['priority'], string> = {
   high: 'High',
 };
 
+const STATUS_MENU_LABEL: Record<Task['status'], string> = {
+  none: 'No status',
+  in_dev: 'In Dev',
+  for_qa: 'For QA',
+  backlog: 'Backlog',
+  for_deployment: 'For Deployment',
+};
+
+const STATUS_OPTIONS: Task['status'][] = ['none', 'in_dev', 'for_qa', 'backlog', 'for_deployment'];
+
 export function TaskItem({
   task,
   editing,
@@ -18,6 +28,7 @@ export function TaskItem({
   dropTarget,
   menuOpen,
   priorityOpen,
+  statusOpen,
   onToggle,
   onEdit,
   onCancelEdit,
@@ -29,6 +40,8 @@ export function TaskItem({
   onToggleMenu,
   onTogglePriority,
   onPriority,
+  onToggleStatus,
+  onStatus,
   onDelete,
   onDetach,
 }: {
@@ -38,6 +51,7 @@ export function TaskItem({
   dropTarget: boolean;
   menuOpen: boolean;
   priorityOpen: boolean;
+  statusOpen: boolean;
   onToggle: (completed: boolean) => void;
   onEdit: () => void;
   onCancelEdit: () => void;
@@ -49,12 +63,15 @@ export function TaskItem({
   onToggleMenu: () => void;
   onTogglePriority: () => void;
   onPriority: (priority: Task['priority']) => void;
+  onToggleStatus: () => void;
+  onStatus: (status: Task['status']) => void;
   onDelete: () => void;
   onDetach: () => void;
 }) {
   const [draft, setDraft] = useState(task.title);
   const actionsRef = useRef<HTMLDivElement>(null);
   const priorityRef = useRef<HTMLButtonElement>(null);
+  const statusRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (editing) setDraft(task.title);
   }, [editing, task.title]);
@@ -130,6 +147,16 @@ export function TaskItem({
       </div>
       <div className="task-actions" ref={actionsRef} data-menu>
         <button
+          ref={statusRef}
+          type="button"
+          className={`icon-button status-trigger status-${task.status}`}
+          aria-label={`Set status for ${task.title}`}
+          aria-expanded={statusOpen}
+          onClick={onToggleStatus}
+        >
+          <CircleDot size={16} aria-hidden="true" />
+        </button>
+        <button
           ref={priorityRef}
           type="button"
           className={`icon-button priority-trigger priority-${task.priority}`}
@@ -190,6 +217,20 @@ export function TaskItem({
             onClick={() => onPriority(priority)}
           >
             {PRIORITY_MENU_LABEL[priority]}
+          </button>
+        ))}
+      </AnchoredPopover>
+      <AnchoredPopover open={statusOpen} anchorRef={statusRef} label={`Status for ${task.title}`}>
+        {STATUS_OPTIONS.map((status) => (
+          <button
+            key={status}
+            type="button"
+            role="menuitemradio"
+            aria-checked={task.status === status}
+            className={status === 'none' ? undefined : `status-${status}`}
+            onClick={() => onStatus(status)}
+          >
+            {STATUS_MENU_LABEL[status]}
           </button>
         ))}
       </AnchoredPopover>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isTrustedSender, parseClientMessage } from '../../src/services/messages';
 import { intentFromKey, formatShortcutHint, type KeyEventLike } from '../../src/hooks/useKeyboard';
-import { isEmptyBrowserTab, isHttpPage, safeHttpUrl } from '../../src/services/urls';
+import { isEmptyBrowserTab, isHttpPage, isOverlayBlocked, safeHttpUrl } from '../../src/services/urls';
 
 const baseKey = (overrides: Partial<KeyEventLike> = {}): KeyEventLike => ({
   key: '',
@@ -68,5 +68,11 @@ describe('messages and shortcuts', () => {
     expect(isEmptyBrowserTab('chrome://newtab/')).toBe(true);
     expect(isEmptyBrowserTab('chrome://version')).toBe(false);
     expect(isEmptyBrowserTab(undefined)).toBe(true);
+    expect(isOverlayBlocked('chrome://extensions')).toBe(true);
+    expect(isOverlayBlocked('chrome-extension://abc/page.html')).toBe(true);
+    expect(isOverlayBlocked('https://example.com')).toBe(false);
+    expect(isOverlayBlocked('about:blank')).toBe(false);
+    expect(isOverlayBlocked('file:///tmp/a.html')).toBe(false);
+    expect(isOverlayBlocked('data:text/html,hi')).toBe(false);
   });
 });

@@ -13,7 +13,12 @@ export type DialogState =
   | { type: 'replace-import'; data: unknown }
   | null;
 
-export type MenuState = { type: 'task'; id: string } | { type: 'priority'; id: string } | { type: 'list' } | null;
+export type MenuState =
+  | { type: 'task'; id: string }
+  | { type: 'priority'; id: string }
+  | { type: 'status'; id: string }
+  | { type: 'list' }
+  | null;
 
 interface UIStore {
   data: REMState | null;

@@ -54,10 +54,19 @@ export function downloadText(filename: string, text: string, type: string, paren
   }
 }
 
+const STATUS_LABELS: Record<Task['status'], string> = {
+  none: '',
+  in_dev: 'In Dev',
+  for_qa: 'For QA',
+  backlog: 'Backlog',
+  for_deployment: 'For Deployment',
+};
+
 function taskLine(task: Task): string {
   const box = task.completed ? 'x' : ' ';
   const priority = task.priority === 'none' ? '' : ` (${task.priority})`;
-  return `- [${box}] ${singleLine(task.title)}${priority}`;
+  const status = task.status === 'none' ? '' : ` [${STATUS_LABELS[task.status]}]`;
+  return `- [${box}] ${singleLine(task.title)}${priority}${status}`;
 }
 
 function noteBlock(note: Note): string[] {

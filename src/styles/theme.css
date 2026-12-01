@@ -14,6 +14,10 @@
   --rem-warning: #fbbf24;
   --rem-success: #86efac;
   --rem-priority-low: #60a5fa;
+  --rem-status-in-dev: #fb923c;
+  --rem-status-for-qa: #fbbf24;
+  --rem-status-backlog: #f87171;
+  --rem-status-for-deployment: #86efac;
 }
 
 .rem-root {
@@ -32,6 +36,10 @@
   --rem-warning: #fbbf24;
   --rem-success: #86efac;
   --rem-priority-low: #60a5fa;
+  --rem-status-in-dev: #fb923c;
+  --rem-status-for-qa: #fbbf24;
+  --rem-status-backlog: #f87171;
+  --rem-status-for-deployment: #86efac;
   color-scheme: dark;
   color: var(--rem-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -442,6 +450,14 @@ input[type='checkbox'] {
   z-index: 2147483647;
   min-width: 160px;
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+  color: var(--rem-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.menu-popover--anchored button {
+  font: inherit;
 }
 
 .menu-popover [role='menuitemradio'][aria-checked='true'] {
@@ -459,6 +475,38 @@ input[type='checkbox'] {
 
 .priority-trigger.priority-low {
   color: var(--rem-priority-low);
+}
+
+.status-trigger.status-in_dev {
+  color: var(--rem-status-in-dev);
+}
+
+.status-trigger.status-for_qa {
+  color: var(--rem-status-for-qa);
+}
+
+.status-trigger.status-backlog {
+  color: var(--rem-status-backlog);
+}
+
+.status-trigger.status-for_deployment {
+  color: var(--rem-status-for-deployment);
+}
+
+.status-in_dev {
+  color: var(--rem-status-in-dev);
+}
+
+.status-for_qa {
+  color: var(--rem-status-for-qa);
+}
+
+.status-backlog {
+  color: var(--rem-status-backlog);
+}
+
+.status-for_deployment {
+  color: var(--rem-status-for-deployment);
 }
 
 .meta-action {

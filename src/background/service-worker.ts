@@ -1,6 +1,6 @@
 import { chromeLocalStore, StorageRepository, type ApplyResult } from '../services/storage';
 import { isTrustedSender, parseClientMessage } from '../services/messages';
-import { isEmptyBrowserTab, isHttpPage } from '../services/urls';
+import { isOverlayBlocked } from '../services/urls';
 
 const repo = new StorageRepository(chromeLocalStore());
 
@@ -64,27 +64,28 @@ async function toggleActiveTab(tab?: chrome.tabs.Tab): Promise<void> {
     await openStandalonePage();
     return;
   }
-  if (isEmptyBrowserTab(url)) return;
 
-  if (url && isHttpPage(url)) {
-    await toggleOverlay(target.id);
-    return;
+  if (!isOverlayBlocked(url)) {
+    const opened = await toggleOverlay(target.id);
+    if (opened) return;
   }
 
   await openStandalonePage();
 }
 
-async function toggleOverlay(tabId: number): Promise<void> {
-  if (await sendToggle(tabId)) return;
+async function toggleOverlay(tabId: number): Promise<boolean> {
+  if (await sendToggle(tabId)) return true;
   try {
     await chrome.scripting.executeScript({
       target: { tabId, allFrames: false },
       files: ['content.js'],
     });
   } catch {
-    return;
+    return false;
   }
-  await sendToggle(tabId);
+  if (await sendToggle(tabId)) return true;
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  return sendToggle(tabId);
 }
 
 async function sendToggle(tabId: number): Promise<boolean> {

@@ -4,6 +4,7 @@ export const AUTOSAVE_DELAY_MS = 300;
 export const MAX_NOTE_CHARS = 1_000_000;
 
 export type Priority = 'none' | 'low' | 'medium' | 'high';
+export type TaskStatus = 'none' | 'in_dev' | 'for_qa' | 'backlog' | 'for_deployment';
 export type RemTab = 'tasks' | 'notes';
 export type TaskFilter = 'all' | 'active' | 'completed';
 
@@ -33,6 +34,7 @@ export interface Task extends EntryBase {
   completed: boolean;
   completedAt: string | null;
   priority: Priority;
+  status: TaskStatus;
   order: number;
 }
 
@@ -58,6 +60,7 @@ export interface TaskPatch {
   title?: string;
   completed?: boolean;
   priority?: Priority;
+  status?: TaskStatus;
   page?: PageContext | null;
 }
 

@@ -120,6 +120,7 @@ export function TaskList() {
                 dropTarget={dropTarget === task.id}
                 menuOpen={menu?.type === 'task' && menu.id === task.id}
                 priorityOpen={menu?.type === 'priority' && menu.id === task.id}
+                statusOpen={menu?.type === 'status' && menu.id === task.id}
                 onDragStart={() => {
                   setDraggingId(task.id);
                   setDropTarget(null);
@@ -150,6 +151,11 @@ export function TaskList() {
                 onPriority={(priority) => {
                   setMenu(null);
                   void dispatch({ type: 'updateTask', id: task.id, expectedRevision: task.revision, patch: { priority } });
+                }}
+                onToggleStatus={() => setMenu(menu?.type === 'status' && menu.id === task.id ? null : { type: 'status', id: task.id })}
+                onStatus={(status) => {
+                  setMenu(null);
+                  void dispatch({ type: 'updateTask', id: task.id, expectedRevision: task.revision, patch: { status } });
                 }}
                 onDelete={() => {
                   setMenu(null);
