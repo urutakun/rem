@@ -16,7 +16,7 @@ chrome.action.onClicked.addListener((tab) => {
 
 chrome.commands.onCommand.addListener((command) => {
   if (command !== 'toggle-rem') return;
-  void chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([tab]) => toggleActiveTab(tab));
+  void activeTabInFocusedWindow().then((tab) => toggleActiveTab(tab));
 });
 
 async function handle(raw: unknown, sender: chrome.runtime.MessageSender): Promise<ApplyResult> {
@@ -32,7 +32,8 @@ async function handle(raw: unknown, sender: chrome.runtime.MessageSender): Promi
       return repo.dispatch(parsed.action);
     case 'openStandalone':
       try {
-        await openStandalonePage();
+        const windowId = await lastFocusedWindowId();
+        await openStandalonePage(windowId);
       } catch (error) {
         return { ok: false, error: 'storage', message: error instanceof Error ? error.message : 'Could not open REM.' };
       }
@@ -40,7 +41,7 @@ async function handle(raw: unknown, sender: chrome.runtime.MessageSender): Promi
     case 'openShortcuts':
       return openShortcutSettings();
     case 'toggleActiveTab': {
-      const tab = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+      const tab = await activeTabInFocusedWindow();
       await toggleActiveTab(tab);
       return repo.getState();
     }
@@ -55,22 +56,35 @@ function isStandaloneTab(url: string | undefined): boolean {
   return url === standalone || url.startsWith(`${standalone}#`);
 }
 
+async function activeTabInFocusedWindow(): Promise<chrome.tabs.Tab | undefined> {
+  const window = await chrome.windows.getLastFocused({ populate: true, windowTypes: ['normal'] });
+  const tab = window.tabs?.find((item) => item.active);
+  if (tab?.id != null) return tab;
+  const [fallback] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  return fallback;
+}
+
+async function lastFocusedWindowId(): Promise<number | undefined> {
+  const window = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
+  return window.id;
+}
+
 async function toggleActiveTab(tab?: chrome.tabs.Tab): Promise<void> {
-  const target = tab ?? (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+  const target = tab ?? (await activeTabInFocusedWindow());
   if (!target?.id) return;
 
-  const url = target.url;
-  if (isStandaloneTab(url)) {
-    await openStandalonePage();
+  const windowId = target.windowId;
+  if (isStandaloneTab(target.url)) {
+    await openStandalonePage(windowId);
     return;
   }
 
-  if (!isOverlayBlocked(url)) {
-    const opened = await toggleOverlay(target.id);
-    if (opened) return;
+  if (isOverlayBlocked(target.url)) {
+    await openStandalonePage(windowId);
+    return;
   }
 
-  await openStandalonePage();
+  await toggleOverlay(target.id);
 }
 
 async function toggleOverlay(tabId: number): Promise<boolean> {
@@ -97,21 +111,20 @@ async function sendToggle(tabId: number): Promise<boolean> {
   }
 }
 
-async function openStandalonePage(): Promise<void> {
+async function openStandalonePage(windowId?: number): Promise<void> {
   const url = chrome.runtime.getURL('standalone.html');
-  const contexts = chrome.runtime.getContexts
-    ? await chrome.runtime.getContexts({
-        contextTypes: [chrome.runtime.ContextType.TAB],
-        documentUrls: [url],
-      })
-    : [];
-  const existing = contexts.find((context) => typeof context.tabId === 'number');
-  if (existing?.tabId != null) {
-    await chrome.tabs.update(existing.tabId, { active: true });
-    if (typeof existing.windowId === 'number') await chrome.windows.update(existing.windowId, { focused: true });
+  const targetWindow = windowId ?? (await lastFocusedWindowId());
+  if (targetWindow != null) {
+    const tabs = await chrome.tabs.query({ windowId: targetWindow });
+    const existing = tabs.find((tab) => isStandaloneTab(tab.url));
+    if (existing?.id != null) {
+      await chrome.tabs.update(existing.id, { active: true });
+      return;
+    }
+    await chrome.tabs.create({ url, windowId: targetWindow, active: true });
     return;
   }
-  await chrome.tabs.create({ url });
+  await chrome.tabs.create({ url, active: true });
 }
 
 async function openShortcutSettings(): Promise<ApplyResult> {
