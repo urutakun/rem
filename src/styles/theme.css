@@ -356,15 +356,15 @@ input[type='search'].search {
   padding: 8px 0;
   border-top: 1px solid var(--rem-border);
   border-radius: 8px;
-  transition: background-color 140ms ease-out, box-shadow 140ms ease-out, opacity 140ms ease-out;
 }
 
 .task.is-dragging {
-  opacity: 0.45;
+  opacity: 0.5;
+  transition: none;
 }
 
 .task.is-dragging .grip {
-  opacity: 0;
+  cursor: grabbing;
 }
 
 .task-actions {
@@ -447,8 +447,9 @@ input[type='checkbox'] {
 }
 
 .menu-popover--anchored {
-  z-index: 2147483647;
+  z-index: 20;
   min-width: 160px;
+  pointer-events: auto;
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
   color: var(--rem-text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -711,6 +712,7 @@ input[type='checkbox'] {
 .task.is-drop-target {
   background: var(--rem-accent-surface);
   box-shadow: inset 0 0 0 1px var(--rem-accent);
+  transition: background-color 120ms ease-out, box-shadow 120ms ease-out;
 }
 
 .grip:focus-visible {

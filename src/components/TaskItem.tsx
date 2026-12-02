@@ -257,29 +257,49 @@ function AnchoredPopover({
     const frame = requestAnimationFrame(() => {
       const anchor = anchorRef.current;
       const popover = popoverRef.current;
-      if (!anchor || !popover) return;
+      const panel = anchor?.closest('.rem-panel');
+      if (!anchor || !popover || !(panel instanceof HTMLElement)) return;
+      const panelRect = panel.getBoundingClientRect();
       const anchorRect = anchor.getBoundingClientRect();
       const margin = 8;
       const width = popover.offsetWidth;
       const height = popover.offsetHeight;
-      let top = anchorRect.top - height - 6;
-      if (top < margin) top = anchorRect.bottom + 6;
-      let left = anchorRect.right - width;
-      left = Math.min(Math.max(margin, left), window.innerWidth - width - margin);
-      setStyle({ position: 'fixed', top, left, width, visibility: 'visible' });
+      let top = anchorRect.top - panelRect.top - height - 6;
+      if (top < margin) top = anchorRect.bottom - panelRect.top + 6;
+      let left = anchorRect.right - panelRect.left - width;
+      left = Math.max(margin, Math.min(left, panelRect.width - width - margin));
+      setStyle({ position: 'absolute', top, left, width, visibility: 'visible', zIndex: 20 });
     });
     return () => cancelAnimationFrame(frame);
   }, [open, anchorRef, children]);
 
   if (!open) return null;
-  const root = anchorRef.current?.getRootNode();
-  const host = root instanceof ShadowRoot ? root : document.body;
+  const host = resolvePortalHost(anchorRef.current);
   return createPortal(
-    <div ref={popoverRef} className="menu-popover menu-popover--anchored" style={style} role="menu" aria-label={label} data-menu>
+    <div
+      ref={popoverRef}
+      className="menu-popover menu-popover--anchored"
+      style={style}
+      role="menu"
+      aria-label={label}
+      data-menu
+      onMouseDown={(event) => event.stopPropagation()}
+    >
       {children}
     </div>,
     host,
   );
+}
+
+function resolvePortalHost(anchor: HTMLElement | null): HTMLElement {
+  const panel = anchor?.closest('.rem-panel');
+  if (panel instanceof HTMLElement) return panel;
+  const root = anchor?.getRootNode();
+  if (root instanceof ShadowRoot) {
+    const fallback = root.querySelector('.rem-panel');
+    if (fallback instanceof HTMLElement) return fallback;
+  }
+  return document.body;
 }
 
 export type { PageContext };
